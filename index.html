@@ -3,11 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa generator</title>
-<meta name="description" content="Free Secret Santa generator. Draw names online, send everyone a private link by WhatsApp, text or email, share wish lists and ask your giftee questions anonymously. No sign-up.">
-<meta property="og:title" content="Secret Santa generator">
-<meta property="og:description" content="Draw names online, send private links, share wish lists. Free, no sign-up.">
+<title>Free Secret Santa Generator – Draw Names Online | Santa Swap</title>
+<meta name="description" content="Free Secret Santa generator. Draw names online, send private links by WhatsApp, text or email, share wish lists and ask anonymous questions. No sign-up.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://santa-swap.github.io/">
+<meta name="application-name" content="Santa Swap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Santa Swap">
+<meta property="og:url" content="https://santa-swap.github.io/">
+<meta property="og:title" content="Free Secret Santa Generator – Draw Names Online">
+<meta property="og:description" content="Draw names in a minute, send everyone a private link, share wish lists and ask questions anonymously. Free, no sign-up, no ads.">
+<meta property="og:image" content="https://santa-swap.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Santa hat with name tags and presents: Secret Santa generator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Secret Santa Generator – Draw Names Online">
+<meta name="twitter:description" content="Draw names, send private links, share wish lists. Free, no sign-up.">
+<meta name="twitter:image" content="https://santa-swap.github.io/og.png">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#b3132f">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://santa-swap.github.io/#site","name":"Santa Swap","alternateName":["Secret Santa generator","Santa Swap Secret Santa"],"url":"https://santa-swap.github.io/","inLanguage":"en"},
+ {"@type":"WebApplication","name":"Santa Swap – Secret Santa generator","url":"https://santa-swap.github.io/","applicationCategory":"LifestyleApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://santa-swap.github.io/og.png","description":"Free online Secret Santa generator: draw names, keep people apart, send each person a private link, share wish lists and ask your giftee questions anonymously.","featureList":["Draw names online, no one draws themselves","Keep couples or housemates apart","Personal links by WhatsApp, text or email","Wish lists with links","Anonymous questions to your giftee","Budget and gift swap date","No sign-up, no ads"]},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"What is Secret Santa?","acceptedAnswer":{"@type":"Answer","text":"Secret Santa is a gift exchange where everyone in a group is secretly given one other person to buy a present for. It's also called Kris Kringle, Secret Pal or a name draw. Nobody knows who their Secret Santa is until the presents are opened, if ever."}},
+  {"@type":"Question","name":"How do you do a Secret Santa online?","acceptedAnswer":{"@type":"Answer","text":"Type in the group's names, the budget and the swap day, then press Draw names. Santa Swap draws the names straight away and gives you a private link for each person to send by WhatsApp, text or email. Each person opens their link to see who they drew."}},
+  {"@type":"Question","name":"Is it really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There's no sign-up, no ads and nothing to pay."}},
+  {"@type":"Question","name":"How does everyone find out who they drew?","acceptedAnswer":{"@type":"Answer","text":"After the draw, the organizer's page shows a personal link for every person. Send each one their link by WhatsApp, text or email. When they open it, they tap the present to unwrap the name they drew."}},
+  {"@type":"Question","name":"Can the organizer see who drew whom?","acceptedAnswer":{"@type":"Answer","text":"Not unless they choose to. The matches are hidden on the organizer's page behind an Organizer view button that asks first, so the organizer can take part without spoiling it."}},
+  {"@type":"Question","name":"How much should a Secret Santa gift cost?","acceptedAnswer":{"@type":"Answer","text":"Whatever your group agrees. Set a budget when you make the group: everyone sees it on their own page, so nobody spends much more or less than the others."}},
+  {"@type":"Question","name":"Someone lost their link. What now?","acceptedAnswer":{"@type":"Answer","text":"The organizer can send it again from the group page at any time. Links you've opened on a device are also listed on the home page."}},
+  {"@type":"Question","name":"Can I add or remove people after the draw?","acceptedAnswer":{"@type":"Answer","text":"Yes. Change the people on the group page and draw again. Everyone keeps the same link, but the names are drawn again, so tell people to look once more."}},
+  {"@type":"Question","name":"How do anonymous questions work?","acceptedAnswer":{"@type":"Answer","text":"On your page you can write to the person you drew. They see the question from Your Secret Santa and can reply there, without learning who asked."}},
+  {"@type":"Question","name":"What should I do with the organizer link?","acceptedAnswer":{"@type":"Answer","text":"Keep it. It's the only way back to your group page, where you send links and change the group. Don't share it, since anyone with it can see and change the group."}}
+ ]}
+]}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 40 330 250'%3E%3Cpath d='M92 248C112 150 168 68 268 56c50-6 84 28 82 72-20-16-50-10-60 22-8 32 10 72 36 98Z' fill='%23d01c3b'/%3E%3Ccircle cx='348' cy='138' r='28' fill='%23fff'/%3E%3Crect x='66' y='232' width='288' height='52' rx='26' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,7 +243,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
 <div class="demo" id="demo" hidden>Test mode: groups are saved only in this browser until the site is connected to Firebase.</div>
 
 <!-- HOME -->
-<main id="home" hidden>
+<main id="home">
   <section class="hero top band snow" id="start">
     <div class="wrap heroGrid">
       <div class="heroText">
@@ -287,11 +320,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
 
   <section class="faq band" id="faq">
     <div class="wrap">
-      <h2>Questions</h2>
+      <h2>Secret Santa questions</h2>
+      <details><summary>What is Secret Santa?</summary><p>Secret Santa is a gift exchange where everyone in a group is secretly given one other person to buy a present for. It's also called Kris Kringle, Secret Pal or a name draw. Nobody knows who their Secret Santa is until the presents are opened, if ever.</p></details>
+      <details><summary>How do you do a Secret Santa online?</summary><p>Type in the group's names, the budget and the swap day, then press Draw names. Santa Swap draws the names straight away and gives you a private link for each person to send by WhatsApp, text or email. Each person opens their link to see who they drew.</p></details>
       <details><summary>Is it really free?</summary><p>Yes. There's no sign-up, no ads and nothing to pay.</p></details>
       <details><summary>How does everyone find out who they drew?</summary><p>After the draw, the organizer's page shows a personal link for every person. Send each one their link by WhatsApp, text or email. When they open it, they tap the present to unwrap the name they drew.</p></details>
       <details><summary>Can the organizer see who drew whom?</summary><p>Not unless they choose to. The matches are hidden on the organizer's page behind an "Organizer view" button that asks first, so the organizer can take part without spoiling it.</p></details>
-      <details><summary>Someone lost their link. What now?</summary><p>The organizer can send it again from the group page at any time. Links you've opened on this device are also listed on the home page.</p></details>
+      <details><summary>How much should a Secret Santa gift cost?</summary><p>Whatever your group agrees. Set a budget when you make the group: everyone sees it on their own page, so nobody spends much more or less than the others.</p></details>
+      <details><summary>Someone lost their link. What now?</summary><p>The organizer can send it again from the group page at any time. Links you've opened on a device are also listed on the home page.</p></details>
       <details><summary>Can I add or remove people after the draw?</summary><p>Yes. Change the people on the group page and draw again. Everyone keeps the same link, but the names are drawn again, so tell people to look once more.</p></details>
       <details><summary>How do anonymous questions work?</summary><p>On your page you can write to the person you drew. They see the question from "Your Secret Santa" and can reply there, without learning who asked.</p></details>
       <details><summary>What should I do with the organizer link?</summary><p>Keep it. It's the only way back to your group page, where you send links and change the group. Don't share it, since anyone with it can see and change the group.</p></details>
@@ -401,12 +437,12 @@ input:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
   </section>
 </main>
 
-<div class="spin" id="loading">Loading…</div>
+<div class="spin" id="loading" hidden>Loading…</div>
 
 <footer class="foot band">
   <div class="wrap">
     <a class="logo" href="./" style="font-size:28px">Secret Santa</a>
-    <p>Free Secret Santa generator. <a href="./#start">Draw names</a> · <a href="./#how">How it works</a> · <a href="./#faq">Questions</a></p>
+    <p>Santa Swap · free Secret Santa generator and gift exchange name draw. <a href="./#start">Draw names</a> · <a href="./#how">How it works</a> · <a href="./#faq">Questions</a></p>
   </div>
 </footer>
 <div id="toast" hidden role="status"></div>
@@ -806,9 +842,15 @@ function notFound(text){
 /* ---------- start ---------- */
 /* "./" means the folder online, but the file itself when opened from disk */
 for(const a of document.querySelectorAll('a[href^="./"]'))a.href=base+a.getAttribute('href').slice(1);
+const q=new URLSearchParams(location.search);
+if(q.get('g')||q.get('p')){
+  /* private group and person pages: keep them out of search results */
+  $('home').hidden=true;$('loading').hidden=false;
+  document.querySelector('meta[name=robots]').content='noindex, nofollow';
+  document.querySelector('link[rel=canonical]').remove();
+}
 try{
   DB=await connect();
-  const q=new URLSearchParams(location.search);
   $('loading').hidden=true;
   if(q.get('g'))await organizer(q.get('g'));
   else if(q.get('p'))await participant(q.get('p'));
