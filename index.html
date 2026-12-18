@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa generator</title>
+<meta name="description" content="Free Secret Santa generator. Draw names online, send everyone a private link by WhatsApp, text or email, share wish lists and ask your giftee questions anonymously. No sign-up.">
+<meta property="og:title" content="Secret Santa generator">
+<meta property="og:description" content="Draw names online, send private links, share wish lists. Free, no sign-up.">
+<meta name="theme-color" content="#b3132f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 40 330 250'%3E%3Cpath d='M92 248C112 150 168 68 268 56c50-6 84 28 82 72-20-16-50-10-60 22-8 32 10 72 36 98Z' fill='%23d01c3b'/%3E%3Ccircle cx='348' cy='138' r='28' fill='%23fff'/%3E%3Crect x='66' y='232' width='288' height='52' rx='26' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#22161a,#f3eee8);--mut:light-dark(#6d5a5e,#a7b8b0);--red:light-dark(#b3132f,#7a0c22);--red2:light-dark(#8c0d24,#4f0715);--pine:light-dark(#0e4a31,#0f3424);--gold:#f4c542;--panel:light-dark(#ffffff,#122a20);--line:light-dark(#eadcdf,#25483a);--soft:light-dark(#fbeff1,#173528);--accent:light-dark(#b3132f,#ff8fa1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.band{padding-top:clamp(28px,4vw,64px);padding-bottom:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0}
+h1{font:700 clamp(38px,5.5vw,56px)/1.05 "Mountains of Christmas",Georgia,serif;color:#fff}
+h2{font-size:clamp(24px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:800}
+p{margin:0}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* header */
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header.top{padding-top:0;padding-bottom:0}
+.snow::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.35) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 80%,rgba(255,255,255,.4) 0 2.5px,transparent 3.5px);background-size:140px 140px,90px 90px,210px 210px;animation:fall 40s linear infinite}
+@keyframes fall{to{background-position:0 1400px,40px 900px,-30px 2100px}}
+.snow>*{position:relative}
+.garland{display:block;width:calc(100% + 10vw + 32px);height:46px;margin-left:calc(-1 * max(5vw,16px))}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:4px 0 14px}
+.logo{display:flex;gap:10px;align-items:center;font:700 30px/1 "Mountains of Christmas",Georgia,serif;color:#fff;text-decoration:none}
+.logo svg{width:42px;height:auto}
+.nav nav{display:flex;flex-wrap:wrap;gap:2px}
+.nav nav a{color:#fff;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:999px}
+.nav nav a:hover{background:rgba(255,255,255,.14)}
+.demo{background:var(--gold);color:#3a1a00;font-weight:700;font-size:14px;text-align:center;padding:8px 16px}
+
+/* shared controls */
+label{display:grid;gap:4px;font-size:14px;font-weight:800;color:var(--mut)}
+input[type=text],input[type=date],input[type=url],textarea,select{font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px;width:100%}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
+.btn{min-height:44px;border:0;border-radius:999px;padding:10px 20px;font-weight:800;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:16px;line-height:1.2}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.gold{background:var(--gold);color:#3a1a00}
+.btn.pine{background:var(--pine);color:#fff}
+.btn.small{padding:8px 14px;font-size:15px}
+.btn.big{font-size:20px;padding:14px 34px;box-shadow:0 6px 0 #b98a10}
+.btn svg{width:18px;height:18px;flex:none}
+.link{background:none;border:0;color:var(--accent);font-weight:800;text-decoration:underline;padding:10px 0;min-height:44px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);font-weight:600;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>input{flex:1 1 200px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);color:var(--ink);border-radius:20px;padding:clamp(18px,2.6vw,28px);box-shadow:0 10px 0 var(--red2);display:grid;gap:16px;align-content:start}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c);flex:none;font-size:15px}
+.msg{font-weight:800;color:var(--accent);min-height:1.4em}
+.mut{color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;background:var(--soft);color:var(--mut)}
+.pill.ok{background:light-dark(#e2f4ea,#173f2c);color:light-dark(#0e6a3f,#8fe0b4)}
+.x{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:24px;line-height:1}
+.x:hover{background:var(--soft)}
+
+/* home hero */
+.hero{padding-top:8px}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.heroGrid{grid-template-columns:minmax(0,1fr)}}
+.heroText{display:grid;gap:16px;padding-top:12px}
+.heroText>p{font-size:19px;color:#ffe7eb;max-width:560px}
+.ticks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ticks li{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.scene{width:100%;max-width:540px;height:auto;display:block;margin-top:6px}
+@media(max-width:900px){.scene{display:none}}
+
+/* wizard */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;gap:6px;font-size:14px;font-weight:800;color:var(--mut)}
+.steps li::before{content:"";height:6px;border-radius:3px;background:var(--line)}
+.steps li.on{color:var(--ink)}
+.steps li.on::before,.steps li.done::before{background:var(--red)}
+.wizfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:360px;overflow:auto}
+.plist li{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:3px 3px 3px 8px;font-weight:800}
+.plist li span.n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist input{border:0!important;background:transparent!important;padding:6px 4px!important;min-height:40px!important;font-weight:800;flex:1}
+.plist .you{font-weight:600;color:var(--mut);font-size:14px;padding-right:12px}
+.empty{color:var(--mut);padding:14px;border:2px dashed var(--line);border-radius:12px;text-align:center;font-weight:600}
+.pairs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pairs li{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 2px 2px 14px;font-weight:800;font-size:15px}
+.pairs .x{width:38px;height:38px;font-size:20px}
+.summary{display:flex;flex-wrap:wrap;gap:6px}
+
+/* sections */
+.how{background:var(--pine);color:#fff}
+.how ol{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.how ol{grid-template-columns:minmax(0,1fr)}}
+.how li{background:rgba(255,255,255,.07);border-radius:18px;padding:22px;display:grid;gap:8px;align-content:start}
+.how li svg{width:84px;height:84px}
+.how li p{color:#d7eadf}
+.feat .wrap>p{max-width:640px;margin-top:10px;color:var(--mut);font-size:17px}
+.feats{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
+@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.feats{grid-template-columns:minmax(0,1fr)}}
+.feats li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.feats svg{width:56px;height:56px}
+.feats h3{margin-bottom:4px}
+.feats p{color:var(--mut)}
+.faq{background:var(--soft)}
+.faq .wrap{max-width:860px}
+.faq details{background:var(--panel);border-radius:14px;margin-top:10px;padding:0 18px}
+.faq summary{font-weight:800;font-size:17px;padding:14px 0;cursor:pointer;min-height:44px}
+.faq details p{padding:0 0 16px;color:var(--mut)}
+.mine{display:grid;gap:8px;margin-top:4px}
+.mine a{color:#fff;font-weight:800}
+.foot{background:var(--red2);color:#fff;padding-top:28px;padding-bottom:28px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.foot p{color:#ffd9df;font-size:15px}
+.foot a{color:#fff;font-weight:800}
+
+/* organizer page */
+.ohead{display:grid;gap:14px;padding-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-weight:800}
+.key{background:rgba(0,0,0,.2);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:820px}
+.key p{flex:1 1 280px;color:#ffe7eb}
+.prog{display:grid;gap:6px;max-width:520px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:6px}
+.cards{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.pc{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;background:var(--panel)}
+.pc .who{display:flex;gap:12px;align-items:center}
+.pc .who b{font-size:18px}
+.pc .acts{display:flex;flex-wrap:wrap;gap:6px}
+.pc .acts .btn{flex:1 1 auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,24px);display:grid;gap:14px;align-content:start;background:var(--panel)}
+.reveal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.reveal li{background:var(--soft);border-radius:10px;padding:8px 12px;font-weight:700}
+.btn.danger{color:light-dark(#9f1239,#ff9aa9)}
+
+/* participant page */
+.mehero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding-bottom:12px}
+@media(max-width:820px){.mehero{grid-template-columns:minmax(0,1fr)}}
+.mehero .t{display:grid;gap:14px}
+.mehero .t>p{font-size:18px;color:#ffe7eb}
+.unwrap{display:grid;justify-items:center;gap:14px;text-align:center}
+.bigGift{background:none;border:0;padding:0;width:min(280px,70vw)}
+.bigGift svg{width:100%;height:auto;display:block}
+.lid{transition:transform .5s;transform-box:view-box;transform-origin:50px 36px}
+.open .lid{transform:translate(18px,-22px) rotate(22deg)}
+.bigtag{position:relative;background:var(--gold);color:#3a1a00;border-radius:14px 44px 44px 14px;padding:22px 30px 22px 64px;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.2);width:100%;max-width:440px;transform:rotate(-2deg);display:grid;gap:4px}
+.bigtag::before{content:"";position:absolute;left:22px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15)}
+.bigtag .nm{font:700 clamp(42px,7vw,60px)/1 "Mountains of Christmas",Georgia,serif;color:#8c0d24;overflow-wrap:anywhere}
+.bigtag .to{font-weight:800}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wl li{display:flex;gap:10px;align-items:center;border-radius:12px;background:var(--soft);padding:6px 6px 6px 14px;min-height:50px}
+.wl li div{flex:1;display:grid}
+.wl li a{font-size:14px;overflow-wrap:anywhere}
+.chat{display:grid;gap:8px;max-height:340px;overflow:auto;padding:4px}
+.bub{max-width:85%;border-radius:16px;padding:8px 14px;background:var(--soft);justify-self:start;overflow-wrap:anywhere}
+.bub small{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.bub.mine{justify-self:end;background:var(--red);color:#fff}
+.bub.mine small{color:#ffd9df}
+.note{background:var(--soft);border-radius:14px;padding:12px 16px}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22161a;color:#fff;border-radius:999px;padding:12px 22px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 32px);font-weight:700}
+.spin{padding:80px 16px;text-align:center;font-weight:800;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top band snow">
+  <svg class="garland" aria-hidden="true">
+    <defs><pattern id="gl" width="132" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 8 Q33 30 66 8 T132 8" stroke="#2b1a10" stroke-width="2.5" fill="none"/>
+      <rect x="29" y="17" width="8" height="6" rx="1" fill="#3b2a1c"/><ellipse cx="33" cy="32" rx="7" ry="10" fill="#f4c542"/><ellipse cx="31" cy="29" rx="2" ry="4" fill="#fff6d2"/>
+      <rect x="95" y="17" width="8" height="6" rx="1" fill="#3b2a1c"/><ellipse cx="99" cy="32" rx="7" ry="10" fill="#2fbf71"/><ellipse cx="97" cy="29" rx="2" ry="4" fill="#c9ffe0"/>
+      <rect x="62" y="6" width="8" height="6" rx="1" fill="#3b2a1c"/><ellipse cx="66" cy="21" rx="7" ry="10" fill="#ffffff"/>
+      <rect x="-4" y="6" width="8" height="6" rx="1" fill="#3b2a1c"/><ellipse cx="0" cy="21" rx="7" ry="10" fill="#5ab0ff"/><rect x="128" y="6" width="8" height="6" rx="1" fill="#3b2a1c"/><ellipse cx="132" cy="21" rx="7" ry="10" fill="#5ab0ff"/>
+    </pattern></defs>
+    <rect width="100%" height="46" fill="url(#gl)"/>
+  </svg>
+  <div class="wrap nav">
+    <a class="logo" href="./" aria-label="Secret Santa home">
+      <svg viewBox="40 40 330 250" aria-hidden="true"><path d="M92 248 C112 150 168 68 268 56 C318 50 352 84 350 128 C330 112 300 118 290 150 C282 182 300 222 326 248 Z" fill="#fff"/><circle cx="348" cy="138" r="28" fill="#f4c542"/><rect x="66" y="232" width="288" height="52" rx="26" fill="#f4c542"/></svg>
+      Secret Santa
+    </a>
+    <nav aria-label="Main">
+      <a href="./#start">Draw names</a>
+      <a href="./#how">How it works</a>
+      <a href="./#faq">Questions</a>
+    </nav>
+  </div>
+</header>
+<div class="demo" id="demo" hidden>Test mode: groups are saved only in this browser until the site is connected to Firebase.</div>
+
+<!-- HOME -->
+<main id="home" hidden>
+  <section class="hero top band snow" id="start">
+    <div class="wrap heroGrid">
+      <div class="heroText">
+        <h1>Secret Santa generator</h1>
+        <p>Draw names in a minute. Everyone gets their own private link to see who they drew, share a wish list and ask their giftee questions without giving themselves away.</p>
+        <ul class="ticks"><li>Free, no sign-up</li><li>WhatsApp, text or email</li><li>Wish lists</li><li>Anonymous questions</li></ul>
+        <div class="mine" id="mine" hidden></div>
+        <svg class="scene" viewBox="0 0 540 330" aria-hidden="true">
+          <ellipse cx="270" cy="316" rx="250" ry="12" fill="rgba(0,0,0,.22)"/>
+          <g transform="translate(-10 20) scale(.92)">
+            <path d="M92 248 C112 150 168 68 268 56 C318 50 352 84 350 128 C330 112 300 118 290 150 C282 182 300 222 326 248 Z" fill="#e8243f"/>
+            <path d="M290 150 C282 182 300 222 326 248 L262 248 C250 206 256 170 290 150 Z" fill="#9c0f28"/>
+            <path d="M104 236 C124 156 172 86 262 70" stroke="#ff8a9b" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+            <circle cx="348" cy="138" r="28" fill="#d5dfe3"/><circle cx="342" cy="131" r="21" fill="#fff"/>
+            <rect x="66" y="232" width="288" height="52" rx="26" fill="#d5dfe3"/><rect x="66" y="232" width="288" height="40" rx="20" fill="#fff"/>
+          </g>
+          <g transform="translate(350 170)">
+            <rect x="0" y="40" width="130" height="100" rx="6" fill="#f4c542"/><rect x="88" y="40" width="42" height="100" rx="6" fill="#d9a92a"/>
+            <rect x="56" y="40" width="18" height="100" fill="#1f7a4d"/>
+            <rect x="-8" y="20" width="146" height="26" rx="6" fill="#f4c542"/><rect x="-8" y="38" width="146" height="8" fill="#d9a92a"/><rect x="56" y="20" width="18" height="26" fill="#1f7a4d"/>
+            <path d="M65 20 C40 -12 14 8 65 20Z M65 20 C90 -12 116 8 65 20Z" fill="#1f7a4d"/>
+          </g>
+          <g transform="translate(296 236)">
+            <rect x="0" y="16" width="70" height="60" rx="5" fill="#2e8a5a"/><rect x="46" y="16" width="24" height="60" rx="5" fill="#1f6b45"/>
+            <rect x="29" y="16" width="12" height="60" fill="#fff"/><rect x="-5" y="4" width="80" height="16" rx="4" fill="#2e8a5a"/><rect x="29" y="4" width="12" height="16" fill="#fff"/>
+            <path d="M35 4 C22 -12 8 0 35 4Z M35 4 C48 -12 62 0 35 4Z" fill="#fff"/>
+          </g>
+          <g transform="translate(70 26) rotate(-14)"><path d="M0 0 H86 L104 18 L86 36 H0 Z" fill="#f4c542"/><circle cx="84" cy="18" r="5" fill="#b3132f"/><text x="12" y="25" font-family="Nunito,sans-serif" font-weight="800" font-size="17" fill="#3a1a00">Maya</text></g>
+          <g transform="translate(212 6) rotate(8)"><path d="M0 0 H86 L104 18 L86 36 H0 Z" fill="#fff"/><circle cx="84" cy="18" r="5" fill="#b3132f"/><text x="12" y="25" font-family="Nunito,sans-serif" font-weight="800" font-size="17" fill="#3a1a00">Omar</text></g>
+          <g transform="translate(396 60) rotate(-6)"><path d="M0 0 H86 L104 18 L86 36 H0 Z" fill="#f4c542"/><circle cx="84" cy="18" r="5" fill="#b3132f"/><text x="12" y="25" font-family="Nunito,sans-serif" font-weight="800" font-size="17" fill="#3a1a00">Priya</text></g>
+        </svg>
+      </div>
+      <section class="card" id="wiz" aria-label="Create your Secret Santa"></section>
+    </div>
+  </section>
+
+  <section class="how band" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol>
+        <li>
+          <svg viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-12 40 40)"><path d="M20 10 L58 10 Q66 10 66 18 L66 50 L40 72 L14 50 L14 16 Q14 10 20 10Z" fill="#f4c542"/><path d="M40 72 L66 50 L66 40 Q52 58 40 62Z" fill="#c99a1c"/></g><circle cx="38" cy="22" r="6" fill="#0e4a31"/><path d="M38 22 Q28 4 46 2" stroke="#fff" stroke-width="2.5" fill="none"/></svg>
+          <h3>Make your group</h3>
+          <p>Add the names, the budget and the day you'll swap. Keep partners or housemates apart if you want.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="18" y="6" width="44" height="70" rx="8" fill="#1c2b25"/><rect x="22" y="14" width="36" height="52" rx="3" fill="#fff"/><rect x="26" y="20" width="22" height="8" rx="4" fill="#2fbf71"/><rect x="32" y="32" width="22" height="8" rx="4" fill="#f4c542"/><rect x="26" y="44" width="18" height="8" rx="4" fill="#2fbf71"/><circle cx="40" cy="71" r="2.5" fill="#55665f"/></svg>
+          <h3>Send everyone their link</h3>
+          <p>Names are drawn the moment you finish. Send each person their own link by WhatsApp, text, email or any app.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 100 96" aria-hidden="true"><ellipse cx="50" cy="90" rx="40" ry="5" fill="rgba(0,0,0,.25)"/><rect x="14" y="40" width="72" height="48" rx="4" fill="#d01c3b"/><rect x="62" y="40" width="24" height="48" rx="4" fill="rgba(0,0,0,.18)"/><rect x="44" y="40" width="12" height="48" fill="#f4c542"/><rect x="9" y="28" width="82" height="16" rx="4" fill="#d01c3b"/><rect x="44" y="28" width="12" height="16" fill="#f4c542"/><path d="M50 28 C36 10 22 22 50 28Z M50 28 C64 10 78 22 50 28Z" fill="#f4c542"/></svg>
+          <h3>Unwrap, wish, ask</h3>
+          <p>Each person unwraps their match, writes a wish list and can ask their giftee questions without saying who they are.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="feat band">
+    <div class="wrap">
+      <h2>Everything a gift swap needs</h2>
+      <p>Made for families, friends, classes and offices. Works on any phone or computer, with no app to install.</p>
+      <ul class="feats">
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fbe3e7"/><circle cx="22" cy="24" r="7" fill="#d01c3b"/><circle cx="35" cy="24" r="7" fill="#1f7a4d"/><path d="M12 42c2-7 8-10 10-10s8 3 10 10zM25 42c2-7 8-10 10-10s8 3 10 10z" fill="#b3132f"/></svg><div><h3>No one draws themselves</h3><p>Every draw is checked so each person gets exactly one giftee, never their own name.</p></div></li>
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#e2f4ea"/><circle cx="19" cy="28" r="8" fill="#1f7a4d"/><circle cx="37" cy="28" r="8" fill="#1f7a4d"/><path d="M22 18 L34 38" stroke="#b3132f" stroke-width="4" stroke-linecap="round"/></svg><div><h3>Keep people apart</h3><p>Stop couples or siblings drawing each other, and stop any two people drawing each other back.</p></div></li>
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fdf3d3"/><rect x="16" y="12" width="24" height="32" rx="4" fill="#fff" stroke="#c99a1c" stroke-width="2"/><path d="M21 21h14M21 28h14M21 35h9" stroke="#b3132f" stroke-width="3" stroke-linecap="round"/></svg><div><h3>Wish lists</h3><p>Everyone writes what they'd like, with links. Their Secret Santa sees it straight away.</p></div></li>
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fbe3e7"/><path d="M12 16h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H24l-8 6v-6h-4a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" fill="#d01c3b"/><circle cx="18" cy="26" r="2.5" fill="#fff"/><circle cx="25" cy="26" r="2.5" fill="#fff"/><circle cx="32" cy="26" r="2.5" fill="#fff"/></svg><div><h3>Anonymous questions</h3><p>Ask your giftee their size or favourite colour. They can answer, but never find out it was you.</p></div></li>
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#e2f4ea"/><rect x="19" y="10" width="18" height="34" rx="4" fill="#1c2b25"/><rect x="21.5" y="14" width="13" height="24" rx="1" fill="#2fbf71"/><path d="M38 20 l8 -5 M38 27 h9 M38 34 l8 5" stroke="#1f7a4d" stroke-width="3" stroke-linecap="round"/></svg><div><h3>Send it any way</h3><p>Share each link by WhatsApp, text message, email or your phone's share button.</p></div></li>
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#fdf3d3"/><rect x="16" y="25" width="24" height="18" rx="4" fill="#c99a1c"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" stroke="#8a6a12" stroke-width="4" fill="none"/><circle cx="28" cy="33" r="3" fill="#fff"/></svg><div><h3>Free and private</h3><p>No account, no ads. Only people with a link can open it, and the organizer doesn't see the matches unless they choose to.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="faq band" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Is it really free?</summary><p>Yes. There's no sign-up, no ads and nothing to pay.</p></details>
+      <details><summary>How does everyone find out who they drew?</summary><p>After the draw, the organizer's page shows a personal link for every person. Send each one their link by WhatsApp, text or email. When they open it, they tap the present to unwrap the name they drew.</p></details>
+      <details><summary>Can the organizer see who drew whom?</summary><p>Not unless they choose to. The matches are hidden on the organizer's page behind an "Organizer view" button that asks first, so the organizer can take part without spoiling it.</p></details>
+      <details><summary>Someone lost their link. What now?</summary><p>The organizer can send it again from the group page at any time. Links you've opened on this device are also listed on the home page.</p></details>
+      <details><summary>Can I add or remove people after the draw?</summary><p>Yes. Change the people on the group page and draw again. Everyone keeps the same link, but the names are drawn again, so tell people to look once more.</p></details>
+      <details><summary>How do anonymous questions work?</summary><p>On your page you can write to the person you drew. They see the question from "Your Secret Santa" and can reply there, without learning who asked.</p></details>
+      <details><summary>What should I do with the organizer link?</summary><p>Keep it. It's the only way back to your group page, where you send links and change the group. Don't share it, since anyone with it can see and change the group.</p></details>
+    </div>
+  </section>
+</main>
+
+<!-- ORGANIZER -->
+<main id="org" hidden>
+  <section class="top band snow">
+    <div class="wrap ohead">
+      <h1 id="o-title">Your group</h1>
+      <div class="chips" id="o-chips"></div>
+      <div class="key">
+        <p>You're the organizer. This page is your key to the group: bookmark it or copy the link somewhere safe, and don't share it.</p>
+        <button class="btn gold small" id="o-copykey" type="button">Copy organizer link</button>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Send everyone their link</h2>
+      <div class="prog" style="margin-top:12px"><span id="o-progt" class="mut"></span><div class="bar"><i id="o-bar" style="width:0"></i></div></div>
+      <ul class="cards" id="o-cards"></ul>
+    </div>
+  </section>
+  <section class="band" style="padding-top:0">
+    <div class="wrap two">
+      <div class="box">
+        <h2>Group details</h2>
+        <label for="o-name">Group name<input type="text" id="o-name" maxlength="60"></label>
+        <div class="grid2">
+          <label for="o-budget">Budget<input type="text" id="o-budget" maxlength="30"></label>
+          <label for="o-date">Gift swap day<input type="date" id="o-date"></label>
+        </div>
+        <label for="o-note">Note for everyone<textarea id="o-note" maxlength="500"></textarea></label>
+        <div class="row"><button class="btn" id="o-save" type="button">Save details</button><span class="msg" id="o-savemsg"></span></div>
+      </div>
+      <div class="box">
+        <h2>People and rules</h2>
+        <form class="row" id="o-addf" autocomplete="off"><input type="text" id="o-add" placeholder="Add a name, or paste a list" aria-label="Add a name"><button class="btn" type="submit">Add</button></form>
+        <ul class="plist" id="o-people"></ul>
+        <div id="o-rules"></div>
+        <div id="o-redraw" hidden class="note"><p><b>You changed the group.</b> Drawing again gives everyone a new name. Their links stay the same, so just tell them to look again.</p><div class="row" style="margin-top:10px"><button class="btn" id="o-redrawbtn" type="button">Save and draw again</button><button class="btn ghost small" id="o-undo" type="button">Undo changes</button></div><p class="msg" id="o-redrawmsg"></p></div>
+      </div>
+      <div class="box">
+        <h2>Organizer view</h2>
+        <p class="mut">See every match. Only open this if you're not taking part, or you don't mind knowing.</p>
+        <div id="o-reveal"><button class="btn ghost" id="o-peek" type="button">Show who drew whom</button></div>
+      </div>
+      <div class="box">
+        <h2>Delete this group</h2>
+        <p class="mut">Removes the group, everyone's links, wish lists and messages for good.</p>
+        <div class="row"><button class="btn ghost danger" id="o-del" type="button">Delete group</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PARTICIPANT -->
+<main id="me" hidden>
+  <section class="top band snow">
+    <div class="wrap mehero">
+      <div class="t">
+        <h1 id="m-hi">Hi!</h1>
+        <p id="m-intro"></p>
+        <div class="chips" id="m-chips"></div>
+      </div>
+      <div class="unwrap" id="m-gift"></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap two">
+      <div class="box" id="m-their">
+        <h2 id="m-theirh">Their wish list</h2>
+        <ul class="wl" id="m-theirwl"></ul>
+      </div>
+      <div class="box">
+        <h2>My wish list</h2>
+        <p class="mut">Your Secret Santa sees this. Add a few ideas, with a link if you have one.</p>
+        <form id="m-wishf" class="grid2" autocomplete="off">
+          <label for="m-wish">Gift idea<input type="text" id="m-wish" maxlength="120" placeholder="Warm socks"></label>
+          <label for="m-wishurl">Link (optional)<input type="text" inputmode="url" id="m-wishurl" maxlength="400" placeholder="https://"></label>
+          <div><button class="btn" type="submit">Add to my list</button></div>
+        </form>
+        <ul class="wl" id="m-mywl"></ul>
+      </div>
+      <div class="box" id="m-askbox">
+        <h2 id="m-askh">Ask them something</h2>
+        <p class="mut">They won't see your name. Only "Your Secret Santa".</p>
+        <div class="chat" id="m-askchat"></div>
+        <form class="row" id="m-askf" autocomplete="off"><input type="text" id="m-ask" maxlength="500" placeholder="What size are you?" aria-label="Your question"><button class="btn" type="submit">Send</button></form>
+      </div>
+      <div class="box">
+        <h2>From your Secret Santa</h2>
+        <p class="mut">Questions from the person who drew you. Reply here; you won't find out who it is.</p>
+        <div class="chat" id="m-inchat"></div>
+        <form class="row" id="m-inf" autocomplete="off"><input type="text" id="m-in" maxlength="500" placeholder="Write a reply" aria-label="Your reply"><button class="btn" type="submit">Reply</button></form>
+      </div>
+      <div class="box">
+        <h2>Keep your link</h2>
+        <p class="mut">This page is just for you. Bookmark it so you can come back to your wish list and messages.</p>
+        <div class="row"><button class="btn ghost" id="m-copy" type="button">Copy my link</button></div>
+        <div class="note" id="m-note" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="spin" id="loading">Loading…</div>
+
+<footer class="foot band">
+  <div class="wrap">
+    <a class="logo" href="./" style="font-size:28px">Secret Santa</a>
+    <p>Free Secret Santa generator. <a href="./#start">Draw names</a> · <a href="./#how">How it works</a> · <a href="./#faq">Questions</a></p>
+  </div>
+</footer>
+<div id="toast" hidden role="status"></div>
+
+<script type="module">
+/* Firebase web config. null = test mode (saved in this browser only). */
+const FIREBASE_CONFIG = {  // its own Firebase project; never musicapp-bd2b9 (shared with MusicApp/Reminder)
+  apiKey: "AIzaSyB1lYrbDvET6Tkc04BnUT7LfXcxhVNqLLI",
+  authDomain: "secrt-santa.firebaseapp.com",
+  projectId: "secrt-santa",
+  storageBucket: "secrt-santa.firebasestorage.app",
+  messagingSenderId: "110039469967",
+  appId: "1:110039469967:web:e30ba3eae95ceea0fe45fa"
+};
+const FB_VER = '10.12.2';
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#d01c3b','#1f7a4d','#c27c00','#2f5fb3','#8a3fb0','#c2410c','#0f766e','#9f1239'];
+const A62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const rid=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>A62[x%62]).join('')};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const initial=n=>esc((String(n||'').trim()[0]||'?').toUpperCase());
+const fmt=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):''};
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const base=location.href.split(/[?#]/)[0];
+const linkP=id=>base+'?p='+id, linkG=id=>base+'?g='+id;
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3000)}
+async function copy(text,done){try{await navigator.clipboard.writeText(text);toast(done||'Copied')}catch(e){window.prompt('Copy this:',text)}}
+const GIFT=(gc,rb)=>`<svg viewBox="0 0 100 96" aria-hidden="true"><ellipse cx="50" cy="90" rx="40" ry="5" fill="rgba(0,0,0,.28)"/><rect x="14" y="40" width="72" height="48" rx="4" fill="${gc}"/><rect x="62" y="40" width="24" height="48" rx="4" fill="rgba(0,0,0,.16)"/><rect x="14" y="44" width="72" height="3" fill="rgba(255,255,255,.3)"/><rect x="44" y="40" width="12" height="48" fill="${rb}"/><g class="lid"><rect x="9" y="28" width="82" height="16" rx="4" fill="${gc}"/><rect x="9" y="38" width="82" height="6" fill="rgba(0,0,0,.16)"/><rect x="44" y="28" width="12" height="16" fill="${rb}"/><path d="M50 28 C36 10 22 22 50 28Z M50 28 C64 10 78 22 50 28Z" fill="${rb}"/></g></svg>`;
+const ICON={
+  wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg>',
+  sms:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h16v12H9l-5 4z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M8 8h12v12H8zM4 16V4h12"/></svg>'
+};
+
+/* ---------- data layer: Firestore, or this browser in test mode ---------- */
+async function connect(){
+  if(FIREBASE_CONFIG){
+    const A=await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+    const F=await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+    const db=F.getFirestore(A.initializeApp(FIREBASE_CONFIG));
+    const r=(c,i)=>F.doc(db,c,i);
+    /* Firestore waits forever when it can't reach the server: give up after 20 s so the page can say so */
+    const lim=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),20000))]);
+    return{
+      get:async(c,i)=>{const s=await lim(F.getDoc(r(c,i)));return s.exists()?s.data():null},
+      merge:(c,i,d)=>lim(F.setDoc(r(c,i),d,{merge:true})),
+      push:(c,i,f,v)=>lim(F.updateDoc(r(c,i),{[f]:F.arrayUnion(v)})),
+      watch:(c,i,cb)=>F.onSnapshot(r(c,i),s=>cb(s.exists()?s.data():null),e=>console.warn(e)),
+      batch:async ops=>{for(let k=0;k<ops.length;k+=450){const b=F.writeBatch(db);for(const o of ops.slice(k,k+450))o.del?b.delete(r(o.c,o.i)):b.set(r(o.c,o.i),o.d,o.merge?{merge:true}:{});await lim(b.commit())}}
+    };
+  }
+  $('demo').hidden=false;
+  const K=(c,i)=>'ssdemo/'+c+'/'+i, subs=new Map();
+  const read=(c,i)=>store.get(K(c,i),null);
+  const fire=k=>(subs.get(k)||[]).forEach(f=>f());
+  const write=(c,i,d)=>{d==null?localStorage.removeItem(K(c,i)):store.set(K(c,i),d);fire(K(c,i))};
+  addEventListener('storage',e=>e.key&&fire(e.key));
+  const api={
+    get:async(c,i)=>read(c,i),
+    merge:async(c,i,d)=>write(c,i,{...(read(c,i)||{}),...d}),
+    push:async(c,i,f,v)=>{const o=read(c,i);if(!o)throw new Error('missing');o[f]=[...(o[f]||[]),v];write(c,i,o)},
+    watch:(c,i,cb)=>{const k=K(c,i),f=()=>cb(read(c,i));subs.set(k,[...(subs.get(k)||[]),f]);setTimeout(f);return()=>subs.set(k,(subs.get(k)||[]).filter(x=>x!==f))},
+    batch:async ops=>{for(const o of ops)o.del?write(o.c,o.i,null):write(o.c,o.i,o.merge?{...(read(o.c,o.i)||{}),...o.d}:o.d)}
+  };
+  return api;
+}
+
+/* ---------- drawing ---------- */
+function solve(ps,noSwap){
+  const ok=(g,r)=>g.id!==r.id&&!g.not.includes(r.id)&&!r.not.includes(g.id);
+  const opts=g=>ps.filter(r=>ok(g,r)).length;
+  for(let t=0;t<40;t++){
+    const order=shuffle(ps.slice()).sort((a,b)=>opts(a)-opts(b));
+    const used=new Set(),as=new Map();let steps=0;
+    const bt=i=>{
+      if(i===order.length)return true;
+      if(++steps>20000)return false;
+      const g=order[i];
+      for(const r of shuffle(ps.filter(r=>ok(g,r)&&!used.has(r.id)&&!(noSwap&&as.get(r.id)===g.id)))){
+        used.add(r.id);as.set(g.id,r.id);
+        if(bt(i+1))return true;
+        used.delete(r.id);as.delete(g.id);
+      }
+      return false;
+    };
+    if(bt(0))return as;
+    if(steps<=20000)return null;
+  }
+  return null;
+}
+const gInfo=g=>({name:g.name,budget:g.budget,date:g.date,note:g.note,org:g.org});
+/* All writes for a (re)draw. people: [{id,pub,name,org,not}] */
+function drawOps(gid,g,people,prev){
+  const as=solve(people,g.noSwap);
+  if(!as)return null;
+  const by=Object.fromEntries(people.map(p=>[p.id,p])),tid={},santa={};
+  for(const p of people)tid[p.id]=rid(22);
+  for(const[s,r]of as)santa[r]=s;
+  const now=Date.now();
+  const doc={...g,people:people.map(p=>({id:p.id,pub:p.pub,name:p.name,org:!!p.org,not:p.not})),drawnAt:now};
+  const ops=[{c:'groups',i:gid,d:doc}];
+  for(const p of people){
+    const r=by[as.get(p.id)];
+    ops.push({c:'members',i:p.id,d:{name:p.name,pub:p.pub,org:!!p.org,group:gInfo(g),giftee:{name:r.name,pub:r.pub},ask:tid[p.id],inbox:tid[santa[p.id]],seen:false,drawnAt:now}});
+    ops.push({c:'threads',i:tid[p.id],d:{msgs:[]}});
+    const old=prev&&prev.find(o=>o.id===p.id);
+    if(!old)ops.push({c:'wishes',i:p.pub,d:{name:p.name,items:[]}});
+    else if(old.name!==p.name)ops.push({c:'wishes',i:p.pub,d:{name:p.name},merge:true});
+  }
+  if(prev)for(const o of prev)if(!by[o.id])ops.push({c:'members',i:o.id,del:true},{c:'wishes',i:o.pub,del:true});
+  return{ops,doc};
+}
+const uniqueNames=ps=>{const s=new Set();for(const p of ps){const k=p.name.trim().toLowerCase();if(s.has(k))return p.name.trim();s.add(k)}return ''};
+
+/* ---------- shared people + rules editor ---------- */
+function rulesHtml(ps,apart,noSwap,pre){
+  const opt=k=>ps.map((p,i)=>`<option value="${esc(p.id)}"${i===k?' selected':''}>${esc(p.name)}</option>`).join('');
+  const nm=id=>(ps.find(p=>p.id===id)||{}).name||'';
+  return `<h3>Keep apart (optional)</h3><p class="mut">Pick two people who shouldn't draw each other, like a couple.</p>
+  <div class="row"><select id="${pre}-a" aria-label="First person">${opt(0)}</select><select id="${pre}-b" aria-label="Second person">${opt(1)}</select><button class="btn pine small" type="button" data-apart>Keep apart</button></div>
+  ${apart.length?`<ul class="pairs">${apart.map((pr,i)=>`<li>${esc(nm(pr[0]))} and ${esc(nm(pr[1]))}<button class="x" type="button" data-unapart="${i}" aria-label="Remove this rule">×</button></li>`).join('')}</ul>`:''}
+  <label class="check" for="${pre}-noswap"><input type="checkbox" id="${pre}-noswap"${noSwap?' checked':''}> No two people draw each other</label>`;
+}
+const pairsOf=ps=>{const out=[];for(const p of ps)for(const o of p.not)if(p.id<o&&ps.some(q=>q.id===o))out.push([p.id,o]);return out};
+const applyPairs=(ps,pairs)=>{for(const p of ps)p.not=[];for(const[a,b]of pairs){const A=ps.find(p=>p.id===a),B=ps.find(p=>p.id===b);if(A&&B){A.not.push(b);B.not.push(a)}}};
+const splitNames=v=>v.split(/[\n,;]+/).map(s=>s.trim().slice(0,40)).filter(Boolean);
+
+/* ---------- HOME: create a group ---------- */
+const blankDraft=()=>({step:1,name:'',org:'',join:true,budget:'',date:'',note:'',people:[],apart:[],noSwap:false});
+let W, DB;
+function draftPeople(){return (W.join&&W.org.trim()?[{id:'me',name:W.org.trim(),org:true}]:[]).concat(W.people)}
+function saveDraft(){store.set('ss-draft',W)}
+function renderWiz(err){
+  const ps=draftPeople(),n=ps.length;
+  const steps=['Your group','Names','Rules and draw'].map((s,i)=>`<li class="${i+1===W.step?'on':i+1<W.step?'done':''}">${s}</li>`).join('');
+  let body='';
+  if(W.step===1)body=`<h2>Start your Secret Santa</h2>
+    <label for="w-name">Group name<input type="text" id="w-name" data-k="name" maxlength="60" placeholder="Family Christmas" value="${esc(W.name)}"></label>
+    <label for="w-org">Your name<input type="text" id="w-org" data-k="org" maxlength="40" placeholder="Sam" value="${esc(W.org)}"></label>
+    <label class="check" for="w-join"><input type="checkbox" id="w-join" data-k="join"${W.join?' checked':''}> I'm taking part too</label>
+    <div class="grid2"><label for="w-budget">Budget<input type="text" id="w-budget" data-k="budget" maxlength="30" placeholder="$25" value="${esc(W.budget)}"></label>
+    <label for="w-date">Gift swap day<input type="date" id="w-date" data-k="date" value="${esc(W.date)}"></label></div>
+    <label for="w-note">Note for everyone (optional)<textarea id="w-note" data-k="note" maxlength="500" placeholder="We'll swap after dinner at Grandma's.">${esc(W.note)}</textarea></label>`;
+  else if(W.step===2)body=`<h2>Who's taking part?</h2>
+    <form class="row" id="w-addf" autocomplete="off"><input type="text" id="w-add" placeholder="Add a name, or paste a list" aria-label="Add a name"><button class="btn" type="submit">Add</button></form>
+    <ul class="plist">${n?ps.map((p,i)=>`<li><span class="av" style="--c:${COLORS[i%COLORS.length]}">${initial(p.name)}</span><span class="n">${esc(p.name)}</span>${p.org?'<span class="you">you</span>':`<button class="x" type="button" data-del="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>`}</li>`).join(''):'<li class="empty">Add at least 3 names.</li>'}</ul>
+    <p class="mut">${n} ${n===1?'person':'people'}${n<3?' · add at least 3':''}</p>`;
+  else body=`<h2>Rules, then draw</h2>${rulesHtml(ps,W.apart,W.noSwap,'w')}
+    <div class="summary">${[W.name,n+' people',W.budget&&'Budget '+W.budget,fmt(W.date)].filter(Boolean).map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div>`;
+  const next=W.step<3?`<button class="btn" type="button" data-next>Next</button>`:`<button class="btn gold big" type="button" data-draw>Draw names</button>`;
+  $('wiz').innerHTML=`<ol class="steps">${steps}</ol>${body}<p class="msg" role="status">${esc(err||'')}</p><div class="wizfoot">${W.step>1?'<button class="btn ghost" type="button" data-back>Back</button>':'<span></span>'}${next}</div>`;
+}
+function wizNext(){
+  if(W.step===1){
+    if(!W.name.trim())return renderWiz('Give your group a name.');
+    if(!W.org.trim())return renderWiz('Add your name.');
+  }
+  if(W.step===2){
+    const ps=draftPeople();
+    if(ps.length<3)return renderWiz('Add at least 3 people.');
+    const d=uniqueNames(ps);if(d)return renderWiz(`Two people are called ${d}. Add a last initial so everyone can tell them apart.`);
+  }
+  W.step++;saveDraft();renderWiz();
+}
+async function createGroup(btn){
+  const src=draftPeople();
+  const people=src.map(p=>({id:rid(22),pub:rid(16),name:p.name.trim(),org:!!p.org,not:[],_d:p.id}));
+  const map=Object.fromEntries(people.map(p=>[p._d,p.id]));
+  applyPairs(people,W.apart.map(([a,b])=>[map[a],map[b]]));
+  people.forEach(p=>delete p._d);
+  const gid=rid(22);
+  const g={v:1,name:W.name.trim(),org:W.org.trim(),budget:W.budget.trim(),date:W.date,note:W.note.trim(),noSwap:!!W.noSwap,createdAt:Date.now()};
+  const plan=drawOps(gid,g,people,null);
+  if(!plan)return renderWiz(`These rules leave no way to match everyone. Remove a keep-apart pair${W.noSwap?' or untick "No two people draw each other"':''}.`);
+  btn.disabled=true;btn.textContent='Drawing…';
+  try{
+    await DB.batch(plan.ops);
+    const mine=store.get('ss-mine',[]).filter(m=>m.g!==gid);mine.unshift({g:gid,name:g.name,at:Date.now()});store.set('ss-mine',mine.slice(0,20));
+    store.set('ss-draft',null);
+    location.href=linkG(gid);
+  }catch(e){console.warn(e);renderWiz("Couldn't save the group. Check your internet connection and try again.")}
+}
+function home(){
+  $('home').hidden=false;
+  W={...blankDraft(),...store.get('ss-draft',{})};
+  const mine=store.get('ss-mine',[]),links=store.get('ss-links',[]);
+  if(mine.length||links.length){
+    $('mine').hidden=false;
+    $('mine').innerHTML=(mine.length?`<p><b>Groups you organize:</b> ${mine.map(m=>`<a href="${esc(linkG(m.g))}">${esc(m.name)}</a>`).join(' · ')}</p>`:'')+(links.length?`<p><b>Your Secret Santa pages:</b> ${links.map(m=>`<a href="${esc(linkP(m.p))}">${esc(m.name)} in ${esc(m.group)}</a>`).join(' · ')}</p>`:'');
+  }
+  renderWiz();
+  const wiz=$('wiz');
+  wiz.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;W[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;saveDraft()});
+  wiz.addEventListener('change',e=>{if(e.target.id==='w-noswap'){W.noSwap=e.target.checked;saveDraft()}});
+  wiz.addEventListener('submit',e=>{e.preventDefault();const names=splitNames($('w-add').value);for(const n of names)W.people.push({id:rid(8),name:n,not:[]});saveDraft();renderWiz();$('w-add').focus()});
+  wiz.addEventListener('paste',e=>{if(e.target.id!=='w-add')return;const t=e.clipboardData.getData('text');if(/[\n,;]/.test(t)){e.preventDefault();e.target.value=t;$('w-addf').requestSubmit()}});
+  wiz.addEventListener('keydown',e=>{if(e.key==='Enter'&&W.step===1&&e.target.tagName==='INPUT'){e.preventDefault();wizNext()}});
+  wiz.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if('next' in b.dataset)wizNext();
+    else if('back' in b.dataset){W.step--;saveDraft();renderWiz()}
+    else if(b.dataset.del){W.people=W.people.filter(p=>p.id!==b.dataset.del);W.apart=W.apart.filter(p=>!p.includes(b.dataset.del));saveDraft();renderWiz()}
+    else if('apart' in b.dataset){const a=$('w-a').value,c=$('w-b').value;if(a===c)return renderWiz('Pick two different people.');if(!W.apart.some(p=>p.includes(a)&&p.includes(c)))W.apart.push([a,c]);saveDraft();renderWiz()}
+    else if(b.dataset.unapart){W.apart.splice(+b.dataset.unapart,1);saveDraft();renderWiz()}
+    else if('draw' in b.dataset)createGroup(b);
+  });
+}
+
+/* ---------- ORGANIZER page ---------- */
+async function organizer(gid){
+  let g=await DB.get('groups',gid);
+  if(!g)return notFound('This group link doesn’t work. It may have been deleted, or the link was copied only in part.');
+  $('org').hidden=false;
+  const mine=store.get('ss-mine',[]).filter(m=>m.g!==gid);mine.unshift({g:gid,name:g.name,at:Date.now()});store.set('ss-mine',mine.slice(0,20));
+  const st={},wc={};
+  let E=null;  // people being edited
+  const head=()=>{
+    document.title=g.name+' · Secret Santa';
+    $('o-title').textContent=g.name;
+    $('o-chips').innerHTML=[g.people.length+' people',g.budget&&'Budget '+g.budget,fmt(g.date),'Organized by '+g.org].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+  };
+  const invite=p=>{
+    const bits=[g.budget&&'budget '+g.budget,g.date&&'swap on '+fmt(g.date)].filter(Boolean).join(', ');
+    return `Hi ${p.name}! You're in the Secret Santa for ${g.name}${bits?' ('+bits+')':''}. Open your own link to see who you drew and make your wish list:\n${linkP(p.id)}`;
+  };
+  const cards=()=>{
+    const seen=g.people.filter(p=>st[p.id]&&st[p.id].seen).length,n=g.people.length;
+    $('o-progt').textContent=`${seen} of ${n} have opened their link`;
+    $('o-bar').style.width=(n?seen/n*100:0)+'%';
+    $('o-cards').innerHTML=g.people.map((p,i)=>{
+      const m=st[p.id],t=invite(p),subj=`Your Secret Santa for ${g.name}`;
+      return `<li class="pc"><div class="who"><span class="av" style="--c:${COLORS[i%COLORS.length]}">${initial(p.name)}</span><div><b>${esc(p.name)}</b>${p.org?' <span class="mut">(you)</span>':''}<div class="row" style="gap:6px;margin-top:2px"><span class="pill${m&&m.seen?' ok':''}">${m&&m.seen?'Opened':'Not opened yet'}</span><span class="pill">${wc[p.pub]||0} wish${wc[p.pub]===1?'':'es'}</span></div></div></div>
+      <div class="acts">${navigator.share?`<button class="btn small" type="button" data-share="${i}">${ICON.share}Share</button>`:''}
+      <a class="btn small pine" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">${ICON.wa}WhatsApp</a>
+      <a class="btn small ghost" href="sms:?&body=${encodeURIComponent(t)}">${ICON.sms}Text</a>
+      <a class="btn small ghost" href="mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(t)}">${ICON.mail}Email</a>
+      <button class="btn small ghost" type="button" data-copy="${i}">${ICON.copy}Copy link</button>
+      ${p.org?`<a class="btn small gold" href="${esc(linkP(p.id))}">Open my page</a>`:''}</div></li>`;
+    }).join('');
+  };
+  const subs=[];
+  const watchAll=()=>{
+    subs.splice(0).forEach(u=>u());
+    for(const p of g.people){
+      subs.push(DB.watch('members',p.id,d=>{st[p.id]=d;cards()}));
+      subs.push(DB.watch('wishes',p.pub,d=>{wc[p.pub]=d&&d.items?d.items.length:0;cards()}));
+    }
+  };
+  const fillDetails=()=>{$('o-name').value=g.name;$('o-budget').value=g.budget||'';$('o-date').value=g.date||'';$('o-note').value=g.note||''};
+  const editor=()=>{
+    if(!E)E={people:g.people.map(p=>({...p,not:[...p.not]})),apart:pairsOf(g.people),noSwap:!!g.noSwap};
+    $('o-people').innerHTML=E.people.map((p,i)=>`<li><span class="av" style="--c:${COLORS[i%COLORS.length]}">${initial(p.name)}</span><input type="text" data-ren="${esc(p.id)}" value="${esc(p.name)}" maxlength="40" aria-label="Name"><button class="x" type="button" data-del="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('');
+    rulesOnly();
+  };
+  const rulesOnly=()=>{
+    const ps=E.people;
+    $('o-rules').innerHTML=rulesHtml(ps,E.apart,E.noSwap,'o');
+    const changed=JSON.stringify([ps.map(p=>[p.id,p.name.trim()]),E.apart.map(a=>[...a].sort()).sort(),E.noSwap])!==JSON.stringify([g.people.map(p=>[p.id,p.name]),pairsOf(g.people).map(a=>[...a].sort()).sort(),!!g.noSwap]);
+    $('o-redraw').hidden=!changed;
+  };
+  head();cards();fillDetails();editor();watchAll();
+
+  $('o-copykey').onclick=()=>copy(linkG(gid),'Organizer link copied');
+  $('o-cards').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.copy)copy(linkP(g.people[+b.dataset.copy].id),'Link copied');
+    if(b.dataset.share){const p=g.people[+b.dataset.share];navigator.share({title:'Secret Santa',text:invite(p).replace(/\n\S+$/,''),url:linkP(p.id)}).catch(()=>{})}
+  });
+  $('o-save').onclick=async()=>{
+    const n=$('o-name').value.trim();if(!n){$('o-savemsg').textContent='The group needs a name.';return}
+    g={...g,name:n,budget:$('o-budget').value.trim(),date:$('o-date').value,note:$('o-note').value.trim()};
+    const ops=[{c:'groups',i:gid,d:{name:g.name,budget:g.budget,date:g.date,note:g.note},merge:true},...g.people.map(p=>({c:'members',i:p.id,d:{group:gInfo(g)},merge:true}))];
+    try{await DB.batch(ops);$('o-savemsg').textContent='Saved';head();cards();setTimeout(()=>$('o-savemsg').textContent='',2500)}catch(e){$('o-savemsg').textContent="Couldn't save. Try again."}
+  };
+  $('o-addf').addEventListener('submit',e=>{e.preventDefault();for(const n of splitNames($('o-add').value))E.people.push({id:rid(22),pub:rid(16),name:n,org:false,not:[]});$('o-add').value='';editor();$('o-add').focus()});
+  $('o-people').addEventListener('input',e=>{const id=e.target.dataset.ren;if(!id)return;const p=E.people.find(q=>q.id===id);p.name=e.target.value;e.target.parentNode.querySelector('.av').innerHTML=initial(p.name);rulesOnly()});
+  const onEdit=e=>{
+    const b=e.target.closest('button');
+    if(e.target.id==='o-noswap'){E.noSwap=e.target.checked;editor();return}
+    if(!b)return;
+    if(b.dataset.del){E.people=E.people.filter(p=>p.id!==b.dataset.del);E.apart=E.apart.filter(p=>!p.includes(b.dataset.del));editor()}
+    else if('apart' in b.dataset){const a=$('o-a').value,c=$('o-b').value;if(a!==c&&!E.apart.some(p=>p.includes(a)&&p.includes(c)))E.apart.push([a,c]);editor()}
+    else if(b.dataset.unapart){E.apart.splice(+b.dataset.unapart,1);editor()}
+  };
+  $('o-people').addEventListener('click',onEdit);
+  $('o-rules').addEventListener('click',onEdit);
+  $('o-rules').addEventListener('change',onEdit);
+  $('o-undo').onclick=()=>{E=null;editor()};
+  $('o-redrawbtn').onclick=async()=>{
+    const ps=E.people.map(p=>({...p,name:p.name.trim()}));
+    if(ps.some(p=>!p.name))return $('o-redrawmsg').textContent='Every person needs a name.';
+    if(ps.length<3)return $('o-redrawmsg').textContent='You need at least 3 people.';
+    const d=uniqueNames(ps);if(d)return $('o-redrawmsg').textContent=`Two people are called ${d}.`;
+    applyPairs(ps,E.apart);
+    const plan=drawOps(gid,{...g,noSwap:E.noSwap},ps,g.people);
+    if(!plan)return $('o-redrawmsg').textContent='These rules leave no way to match everyone. Remove a keep-apart pair.';
+    $('o-redrawbtn').disabled=true;
+    try{await DB.batch(plan.ops);g=plan.doc;E=null;head();editor();watchAll();cards();toast('Names drawn again')}
+    catch(err){console.warn(err);$('o-redrawmsg').textContent="Couldn't save. Try again."}
+    $('o-redrawbtn').disabled=false;
+  };
+  let peekArm=false;
+  $('o-reveal').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='o-peek'&&!peekArm){peekArm=true;b.textContent='Sure? Tap again to show';return}
+    if(b.id==='o-peek'){$('o-reveal').innerHTML=`<ul class="reveal">${g.people.map(p=>`<li>${esc(p.name)} → ${esc(st[p.id]&&st[p.id].giftee?st[p.id].giftee.name:'…')}</li>`).join('')}</ul><div><button class="btn ghost small" id="o-hide" type="button">Hide again</button></div>`;return}
+    if(b.id==='o-hide'){peekArm=false;$('o-reveal').innerHTML='<button class="btn ghost" id="o-peek" type="button">Show who drew whom</button>'}
+  });
+  let delArm=false;
+  $('o-del').onclick=async e=>{
+    if(!delArm){delArm=true;e.target.textContent='Tap again to delete for good';return}
+    const ops=[{c:'groups',i:gid,del:true}];
+    for(const p of g.people){const m=st[p.id];ops.push({c:'members',i:p.id,del:true},{c:'wishes',i:p.pub,del:true});if(m&&m.ask)ops.push({c:'threads',i:m.ask,del:true})}
+    try{await DB.batch(ops);store.set('ss-mine',store.get('ss-mine',[]).filter(m=>m.g!==gid));location.href=base}catch(err){toast("Couldn't delete. Try again.")}
+  };
+}
+
+/* ---------- PARTICIPANT page ---------- */
+async function participant(pid){
+  let m=await DB.get('members',pid);
+  if(!m)return notFound('This link doesn’t work anymore. Ask your organizer to send you your link again.');
+  $('me').hidden=false;
+  let open=false,their=null,mine=null,ask=null,inbox=null;
+  const subs={};
+  const sub=(key,c,i,cb)=>{if(subs[key]&&subs[key].i===i)return;subs[key]&&subs[key].u();subs[key]={i,u:DB.watch(c,i,cb)}};
+  const wlHtml=(items,del)=>items&&items.length?items.map((w,i)=>{const u=/^https?:\/\//i.test(w.url||'')?w.url:'';return `<li><div><b>${esc(w.t)}</b>${u?`<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))}</a>`:''}</div>${del?`<button class="x" type="button" data-wdel="${i}" aria-label="Remove ${esc(w.t)}">×</button>`:''}</li>`}).join(''):'';
+  const chat=(el,th,me)=>{
+    const msgs=th&&th.msgs||[];
+    el.innerHTML=msgs.length?msgs.map(x=>`<div class="bub${x.f===me?' mine':''}"><small>${x.f===me?'You':me==='s'?esc(m.giftee.name):'Your Secret Santa'}</small>${esc(x.t)}</div>`).join(''):`<p class="mut">No messages yet.</p>`;
+    el.scrollTop=el.scrollHeight;
+  };
+  const render=()=>{
+    const gr=m.group||{},gn=m.giftee&&m.giftee.name;
+    document.title=m.name+' · Secret Santa';
+    $('m-hi').textContent='Hi '+m.name+'!';
+    $('m-intro').textContent=`You're in the Secret Santa for ${gr.name||'your group'}, organized by ${gr.org||'your organizer'}.`;
+    $('m-chips').innerHTML=[gr.budget&&'Budget '+gr.budget,fmt(gr.date)&&'Swap on '+fmt(gr.date)].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+    $('m-gift').innerHTML=!gn?'<p>Names haven’t been drawn yet.</p>':open
+      ?`<div class="bigtag"><p class="to">You're the Secret Santa for</p><p class="nm">${esc(gn)}</p><p>Keep it a secret!</p></div><button class="btn ghost small" type="button" id="m-hide">Hide name</button>`
+      :`<button class="bigGift" type="button" id="m-open" aria-label="Unwrap to see who you drew">${GIFT('#f4c542','#1f7a4d')}</button><button class="btn gold big" type="button" id="m-open2">Unwrap to see who you drew</button>`;
+    $('m-theirh').textContent=gn?gn+"'s wish list":'Their wish list';
+    $('m-theirwl').innerHTML=wlHtml(their&&their.items,false)||`<li class="empty">${gn?esc(gn)+' hasn’t added anything yet. Ask them a question below.':'Appears after the draw.'}</li>`;
+    $('m-mywl').innerHTML=wlHtml(mine&&mine.items,true)||'<li class="empty">Nothing yet. Add your first idea above.</li>';
+    $('m-askh').textContent=gn?'Ask '+gn+' something':'Ask them something';
+    chat($('m-askchat'),ask,'s');chat($('m-inchat'),inbox,'g');
+    $('m-note').hidden=!gr.note;$('m-note').innerHTML=gr.note?`<b>Note from ${esc(gr.org||'the organizer')}</b><p>${esc(gr.note)}</p>`:'';
+  };
+  const links=store.get('ss-links',[]).filter(l=>l.p!==pid);links.unshift({p:pid,name:m.name,group:(m.group||{}).name||''});store.set('ss-links',links.slice(0,20));
+  DB.watch('members',pid,d=>{
+    if(!d)return notFound('This link doesn’t work anymore. Ask your organizer to send you your link again.');
+    const redrawn=m.drawnAt!==d.drawnAt;m=d;if(redrawn)open=false;
+    if(m.giftee)sub('their','wishes',m.giftee.pub,x=>{their=x;render()});
+    sub('mine','wishes',m.pub,x=>{mine=x;render()});
+    if(m.ask)sub('ask','threads',m.ask,x=>{ask=x;render()});
+    if(m.inbox)sub('inbox','threads',m.inbox,x=>{inbox=x;render()});
+    render();
+  });
+  $('m-gift').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='m-hide'){open=false;render();return}
+    const box=$('m-gift').querySelector('.bigGift');
+    box&&box.classList.add('open');
+    setTimeout(()=>{open=true;render();if(!m.seen)DB.merge('members',pid,{seen:true}).catch(()=>{})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:550);
+  });
+  $('m-wishf').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const t=$('m-wish').value.trim();if(!t)return;
+    let url=$('m-wishurl').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+    const items=[...(mine&&mine.items||[]),{t:t.slice(0,120),url:url.slice(0,400),at:Date.now()}].slice(0,50);
+    try{await DB.merge('wishes',m.pub,{name:m.name,items});$('m-wish').value='';$('m-wishurl').value='';$('m-wish').focus()}catch(err){toast("Couldn't save. Try again.")}
+  });
+  $('m-mywl').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-wdel]');if(!b)return;
+    const items=(mine&&mine.items||[]).filter((_,i)=>i!==+b.dataset.wdel);
+    try{await DB.merge('wishes',m.pub,{name:m.name,items})}catch(err){toast("Couldn't save. Try again.")}
+  });
+  const send=(form,input,key,f)=>$(form).addEventListener('submit',async e=>{
+    e.preventDefault();const t=$(input).value.trim();if(!t||!m[key])return;
+    try{await DB.push('threads',m[key],'msgs',{f,t:t.slice(0,500),at:Date.now(),k:rid(6)});$(input).value=''}catch(err){toast("Couldn't send. Try again.")}
+  });
+  send('m-askf','m-ask','ask','s');send('m-inf','m-in','inbox','g');
+  $('m-copy').onclick=()=>copy(linkP(pid),'Your link is copied');
+}
+
+function notFound(text){
+  for(const id of ['home','org','me'])$(id).hidden=true;
+  $('loading').hidden=false;
+  $('loading').innerHTML=`<p>${esc(text)}</p><p style="margin-top:16px"><a class="btn" href="${esc(base)}">Start a new Secret Santa</a></p>`;
+}
+
+/* ---------- start ---------- */
+/* "./" means the folder online, but the file itself when opened from disk */
+for(const a of document.querySelectorAll('a[href^="./"]'))a.href=base+a.getAttribute('href').slice(1);
+try{
+  DB=await connect();
+  const q=new URLSearchParams(location.search);
+  $('loading').hidden=true;
+  if(q.get('g'))await organizer(q.get('g'));
+  else if(q.get('p'))await participant(q.get('p'));
+  else home();
+}catch(e){console.error(e);notFound("Couldn't load. Check your internet connection and refresh the page.")}
+</script>
+</body>
+</html>
