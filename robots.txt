@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# Private group and person pages (?g= and ?p= links) stay out of search
+Disallow: /*?g=
+Disallow: /*?p=
+
+Sitemap: https://santa-swap.github.io/sitemap.xml
